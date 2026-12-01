@@ -12,6 +12,29 @@ import model.ParkingBay;
 
 public class ParkingBayDAO {
 
+    public record CompatibleBay(ParkingBay bay, int fitRank) {}
+
+    public List<CompatibleBay> getCompatibleBays(int lotId, int vehicleId) throws SQLException {
+        String sql = """
+                SELECT pb.*, fit.fit_rank FROM PARKINGBAY pb
+                JOIN VEHICLE_BAY_SIZE fit ON fit.bay_size = pb.bay_size
+                JOIN VEHICLE v ON v.VehicleSize = fit.vehicle_size AND v.VehicleID = ?
+                WHERE pb.lot_id = ? AND pb.bay_status <> 'MAINTENANCE'
+                """;
+        List<CompatibleBay> bays = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, vehicleId);
+            ps.setInt(2, lotId);
+            try (ResultSet rows = ps.executeQuery()) {
+                while (rows.next()) {
+                    bays.add(new CompatibleBay(mapResultSetToParkingBay(rows), rows.getInt("fit_rank")));
+                }
+            }
+        }
+        return bays;
+    }
+
     // Get all parking bays
     public List<ParkingBay> getAllParkingBays() throws SQLException {
         String sql = "SELECT * FROM PARKINGBAY";

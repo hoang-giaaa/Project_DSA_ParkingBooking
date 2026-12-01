@@ -6,22 +6,33 @@ Dùng MySQL Server 8.4 và chạy các tệp theo thứ tự dưới đây trong
 
 | Thứ tự | Tệp | Mục đích |
 | --- | --- | --- |
-| 1 | `01_create_database.sql` | Tạo 12 bảng nghiệp vụ gốc |
-| 2 | `02_sample_data.sql` | Nạp dữ liệu mẫu gốc |
-| 3 | `04_transactions.sql` | Chạy ví dụ COMMIT và ROLLBACK trên dữ liệu thử |
-| 4 | `05_indexes.sql` | Tạo chỉ mục tra cứu |
-| 5 | `06_upgrade_dsa.sql` | Nâng schema lên 15 bảng và thêm view quá giờ |
-| 6 | `07_dsa_demo.sql` | Tạo 3 bãi, 60 ô, bản đồ, biểu giá và tình huống demo |
-| 7 | `03_queries.sql` | Chạy các báo cáo, gồm Q04 dựa trên liên kết lượt gửi xe |
+| 1 | [schema/01_create_database.sql](schema/01_create_database.sql) | Tạo 12 bảng nghiệp vụ gốc |
+| 2 | [seeds/02_sample_data.sql](seeds/02_sample_data.sql) | Nạp dữ liệu mẫu gốc |
+| 3 | [checks/04_transactions.sql](checks/04_transactions.sql) | Chạy ví dụ COMMIT và ROLLBACK trên dữ liệu thử |
+| 4 | [schema/05_indexes.sql](schema/05_indexes.sql) | Tạo chỉ mục tra cứu |
+| 5 | [migrations/06_upgrade_dsa.sql](migrations/06_upgrade_dsa.sql) | Nâng schema lên 15 bảng và thêm view quá giờ |
+| 6 | [seeds/07_dsa_demo.sql](seeds/07_dsa_demo.sql) | Tạo 3 bãi, 60 ô, bản đồ, biểu giá và tình huống demo |
+| 7 | [checks/03_queries.sql](checks/03_queries.sql) | Chạy các báo cáo, gồm Q04 dựa trên liên kết lượt gửi xe |
+
+Số đầu tên tệp là mã script. Dùng thứ tự trong bảng khi chạy từ đầu.
 
 ## Nâng cấp database đang có dữ liệu
 
 1. Sao lưu database và kiểm tra xem bản sao lưu có thể khôi phục. Tạm dừng các ứng dụng ghi dữ liệu trong lúc nâng cấp.
-2. Chạy câu SELECT đầu tiên trong `06_upgrade_dsa.sql`. Xử lý các booking có chủ booking khác chủ xe theo dữ liệu thực trước khi tiếp tục.
-3. Chạy toàn bộ `06_upgrade_dsa.sql` một lần. MySQL tự commit từng lệnh DDL. Nếu gặp lỗi giữa chừng, kiểm tra các bước đã áp dụng trước khi tiếp tục.
+2. Chạy câu SELECT đầu tiên trong [migrations/06_upgrade_dsa.sql](migrations/06_upgrade_dsa.sql). Xử lý các booking có chủ booking khác chủ xe theo dữ liệu thực trước khi tiếp tục.
+3. Chạy toàn bộ script nâng cấp một lần. MySQL tự commit từng lệnh DDL. Nếu gặp lỗi giữa chừng, kiểm tra các bước đã áp dụng trước khi tiếp tục.
 4. Kiểm tra tài khoản quản lý và phân vai cho nhân viên thực tế. Script nhận diện quản lý từ các chủ bãi hiện có. Các tài khoản khác mặc định là `CUSTOMER`.
 5. Điền tầng, khu vực, khoảng cách và điểm bản đồ theo sơ đồ thực tế. Các ô cũ giữ giá trị NULL cho những trường chưa có dữ liệu. Lượt gửi xe cũ chỉ được liên kết tự động khi đúng một booking phù hợp bao phủ thời điểm vào bãi. Lượt đi thẳng và lượt cần xác minh có thể giữ `BookingID = NULL`.
 6. Gắn biểu giá có hiệu lực cho các bãi sẽ nhận đặt chỗ. Chỉ chạy `07` trên database demo. Script đó tạo tài khoản mô phỏng, dữ liệu đặt chỗ và một biểu giá dự phòng cho các bãi mẫu đã biết.
+
+## Cấu hình JDBC
+
+Tại thư mục `Parking-Booking-System`, sao chép mẫu cấu hình rồi điền địa chỉ MySQL, tên người dùng và mật khẩu. Ứng dụng đọc `db.properties` tại thư mục làm việc. Git bỏ qua tệp cấu hình cá nhân này.
+
+```powershell
+Copy-Item database/db.properties.example db.properties
+.\run.ps1 -Customer
+```
 
 ## Quy tắc dùng trong Java
 
@@ -37,4 +48,4 @@ Dùng MySQL Server 8.4 và chạy các tệp theo thứ tự dưới đây trong
 
 - Bãi đầu tiên `DSA Riverside` kín chỗ từ 09:00 đến 10:00 vào ngày sau khi nạp seed. Ô `1-01` có lịch tiếp theo từ 10:00 đến 11:00 và một lịch hủy giao với cả hai.
 - Thử đặt hai yêu cầu giao nhau đồng thời cho cùng ô còn trống. Kết quả mong đợi là một booking thành công. Thử tiếp hai lịch nối nhau, thao tác hủy lặp, ô bảo trì, xe sai chủ, xe quá cỡ và lượt gửi xe có sai mã bãi.
-- Tạo CSV benchmark bằng Python 3. Ví dụ `python sql/generate_benchmark_requests.py requests.csv --count 100000 --seed 42`. Dùng cùng CSV cho baseline và thuật toán tối ưu. Mỗi dòng là một yêu cầu khoảng giờ, có thể trùng với yêu cầu khác để kiểm tra khả năng phát hiện xung đột.
+- Tạo CSV benchmark bằng Python 3 từ thư mục dự án. Ví dụ `python backend/benchmark/generate_benchmark_requests.py requests.csv --count 100000 --seed 42`. Dùng cùng CSV cho baseline và thuật toán tối ưu.

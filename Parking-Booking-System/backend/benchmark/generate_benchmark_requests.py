@@ -12,6 +12,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--count", type=int, default=100_000)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--profile", choices=("off-peak", "peak"), default="off-peak")
     args = parser.parse_args()
     if args.count <= 0:
         parser.error("--count must be positive")
@@ -25,7 +26,12 @@ def main():
         for request_id in range(1, args.count + 1):
             lot = random.choice(lots)
             bay = f"{random.randint(1, 2)}-{random.randint(1, 10):02d}"
-            start = baseline + timedelta(minutes=15 * random.randrange(30 * 24 * 4))
+            if args.profile == "peak" and random.random() < 0.8:
+                lot = lots[0]
+                bay = f"1-{random.randint(1, 5):02d}"
+                start = baseline + timedelta(hours=8, minutes=15 * random.randrange(12))
+            else:
+                start = baseline + timedelta(minutes=15 * random.randrange(30 * 24 * 4))
             end = start + timedelta(minutes=random.choice([15, 30, 60, 120]))
             writer.writerow([request_id, lot, bay, start.isoformat(sep=" "), end.isoformat(sep=" ")])
 
