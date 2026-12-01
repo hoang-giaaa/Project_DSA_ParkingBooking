@@ -197,10 +197,18 @@ public class BookingDAO {
     }
 
     public boolean cancelBooking(int bookingID) throws SQLException {
+        return cancelBooking(bookingID, null);
+    }
+
+    public boolean cancelBookingForUser(int bookingID, int userId) throws SQLException {
+        return cancelBooking(bookingID, userId);
+    }
+
+    private boolean cancelBooking(int bookingID, Integer userId) throws SQLException {
         String update = """
                 UPDATE BOOKING SET BookingStatus = 'CANCELLED'
                 WHERE BookingID = ? AND BookingStatus IN ('PENDING', 'CONFIRMED')
-                """;
+                """ + (userId == null ? "" : " AND UserID = ?");
         String audit = """
                 INSERT INTO CANCELLATION (BookingID, reason)
                 VALUES (?, 'Cancelled from booking management')
@@ -210,6 +218,7 @@ public class BookingDAO {
             try (PreparedStatement status = conn.prepareStatement(update);
                  PreparedStatement cancellation = conn.prepareStatement(audit)) {
                 status.setInt(1, bookingID);
+                if (userId != null) status.setInt(2, userId);
                 if (status.executeUpdate() == 0) {
                     conn.rollback();
                     return false;
@@ -264,6 +273,32 @@ public class BookingDAO {
 
             return ps.executeUpdate() > 0;
         }
+    }
+
+    public List<Booking> getActiveBookingsForLot(int lotId) throws SQLException {
+        String sql = """
+                SELECT b.BookingID, b.StartTime, b.EndTime, pb.bay_number
+                FROM BOOKING b JOIN PARKINGBAY pb
+                  ON pb.lot_id = b.lot_id AND pb.bay_number = b.bay_number
+                WHERE b.lot_id = ? AND b.BookingStatus IN ('PENDING', 'CONFIRMED')
+                """;
+        List<Booking> bookings = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, lotId);
+            try (ResultSet rows = ps.executeQuery()) {
+                while (rows.next()) {
+                    Booking booking = new Booking();
+                    booking.setBookingID(rows.getInt("BookingID"));
+                    booking.setStartTime(rows.getTimestamp("StartTime"));
+                    booking.setEndTime(rows.getTimestamp("EndTime"));
+                    booking.setBayNumber(rows.getString("bay_number"));
+                    booking.setLotId(lotId);
+                    bookings.add(booking);
+                }
+            }
+        }
+        return bookings;
     }
 
     // Check overlapping bookings

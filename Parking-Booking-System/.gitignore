@@ -1,0 +1,8 @@
+/db.properties
+/backend/db.properties
+/backend/src/db.properties
+bin/
+lib/
+.idea/
+.vscode/
+*.class
