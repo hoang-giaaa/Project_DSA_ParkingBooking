@@ -33,7 +33,7 @@ Parking-Booking-System/
 ├── database/
 │   ├── schema/                 # 01 tạo database, 05 tạo chỉ mục
 │   ├── seeds/                  # 02 dữ liệu mẫu, 07 dữ liệu demo DSA
-│   ├── migrations/             # 06 nâng cấp schema DSA
+│   ├── migrations/             # 06 nâng cấp DSA, 08 lưu lượt gửi xe quản trị
 │   ├── checks/                 # 03 truy vấn báo cáo, 04 ví dụ transaction
 │   ├── db.properties.example  # Mẫu cấu hình JDBC
 │   └── README.md               # Thứ tự chạy các script
@@ -47,7 +47,7 @@ Parking-Booking-System/
 │   │   ├── baselines/          # Thuật toán đối chứng
 │   │   ├── benchmark/          # Đo hiệu năng Java
 │   │   └── parkingbookingsystem/ # Swing và điểm vào ứng dụng
-│   ├── tests/                  # Test DSA và luồng khách hàng
+│   ├── tests/                  # Test DSA, luồng khách hàng và quản trị
 │   └── benchmark/              # Sinh CSV và vẽ biểu đồ bằng Python
 ├── report/                     # Nội dung báo cáo và kịch bản demo
 ├── Screenshots/                # Minh chứng kiểm thử trước đây
@@ -59,8 +59,8 @@ Parking-Booking-System/
 
 ### 2.2. Luồng chạy và dữ liệu sau nâng cấp
 
-- Với MySQL 8.4, chạy `01 → 02 → 04 → 05 → 06 → 07 → 03` để tạo demo mới. Script `01` xóa database `ParkingBookingSystem` nếu đã tồn tại. Với database đang sử dụng, sao lưu rồi áp dụng `06_upgrade_dsa.sql` một lần theo [hướng dẫn SQL](Parking-Booking-System/database/README.md).
-- Từ `Parking-Booking-System`, sao chép `database/db.properties.example` thành `db.properties` và điền thông tin MySQL. Đặt Connector/J vào `lib/` rồi chạy `.\run.ps1 -Customer`. Dùng `.\run.ps1` để mở màn hình quản lý cũ.
+- Với MySQL 8.4, chạy `01 → 02 → 04 → 05 → 06 → 07 → 08 → 03` để tạo demo mới. Script `01` xóa database `ParkingBookingSystem` nếu đã tồn tại. Với database đang sử dụng, sao lưu rồi áp dụng các migration còn thiếu `06` và `08` theo thứ tự theo [hướng dẫn SQL](Parking-Booking-System/database/README.md).
+- Từ `Parking-Booking-System`, sao chép `database/db.properties.example` thành `db.properties` và điền thông tin MySQL. Đặt Connector/J vào `lib/` rồi chạy `.\run.ps1 -Customer`. Đăng nhập bằng tài khoản đã cấp vai trò `ADMIN` để mở phân hệ quản trị. Dùng `.\run.ps1` để mở màn hình quản lý cũ.
 - Luồng đặt chỗ đi từ `BookingsFrame` qua `BookingService`, `BookingDAO` và `DBConnection` tới MySQL. DAO khóa dòng ô đỗ, kiểm tra trùng và ghi booking trong cùng transaction JDBC. Khoảng đặt chỗ là `[StartTime, EndTime)`. Booking `PENDING` và `CONFIRMED` chiếm chỗ trong khoảng đó.
 - `PARKINGBAY` dùng cặp khóa `(lot_id, bay_number)` và lưu thêm tầng, khu vực, khoảng cách tới lối ra và mã nút bản đồ. `VEHICLE_BAY_SIZE` quy định xe nào phù hợp với từng cỡ ô. `PARKING_MAP_NODE` và `PARKING_MAP_EDGE` biểu diễn sơ đồ có hướng.
 - `USER.account_role` lưu vai trò tài khoản. `BookingPricing` tính giá theo biểu giá có hiệu lực. `PARKINGLOGS.BookingID` liên kết lượt gửi xe với booking khi có, phục vụ báo cáo và view `v_parking_overstay`.

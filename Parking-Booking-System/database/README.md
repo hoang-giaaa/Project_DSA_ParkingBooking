@@ -12,7 +12,8 @@ Dùng MySQL Server 8.4 và chạy các tệp theo thứ tự dưới đây trong
 | 4 | [schema/05_indexes.sql](schema/05_indexes.sql) | Tạo chỉ mục tra cứu |
 | 5 | [migrations/06_upgrade_dsa.sql](migrations/06_upgrade_dsa.sql) | Nâng schema lên 15 bảng và thêm view quá giờ |
 | 6 | [seeds/07_dsa_demo.sql](seeds/07_dsa_demo.sql) | Tạo 3 bãi, 60 ô, bản đồ, biểu giá và tình huống demo |
-| 7 | [checks/03_queries.sql](checks/03_queries.sql) | Chạy các báo cáo, gồm Q04 dựa trên liên kết lượt gửi xe |
+| 7 | [migrations/08_admin_visits.sql](migrations/08_admin_visits.sql) | Lưu ô theo vé và phí khi xe rời bãi |
+| 8 | [checks/03_queries.sql](checks/03_queries.sql) | Chạy các báo cáo, gồm Q04 dựa trên liên kết lượt gửi xe |
 
 Số đầu tên tệp là mã script. Dùng thứ tự trong bảng khi chạy từ đầu.
 
@@ -23,7 +24,8 @@ Số đầu tên tệp là mã script. Dùng thứ tự trong bảng khi chạy 
 3. Chạy toàn bộ script nâng cấp một lần. MySQL tự commit từng lệnh DDL. Nếu gặp lỗi giữa chừng, kiểm tra các bước đã áp dụng trước khi tiếp tục.
 4. Kiểm tra tài khoản quản lý và phân vai cho nhân viên thực tế. Script nhận diện quản lý từ các chủ bãi hiện có. Các tài khoản khác mặc định là `CUSTOMER`.
 5. Điền tầng, khu vực, khoảng cách và điểm bản đồ theo sơ đồ thực tế. Các ô cũ giữ giá trị NULL cho những trường chưa có dữ liệu. Lượt gửi xe cũ chỉ được liên kết tự động khi đúng một booking phù hợp bao phủ thời điểm vào bãi. Lượt đi thẳng và lượt cần xác minh có thể giữ `BookingID = NULL`.
-6. Gắn biểu giá có hiệu lực cho các bãi sẽ nhận đặt chỗ. Chỉ chạy `07` trên database demo. Script đó tạo tài khoản mô phỏng, dữ liệu đặt chỗ và một biểu giá dự phòng cho các bãi mẫu đã biết.
+6. Sau khi đã áp dụng `06`, chạy [migration 08](migrations/08_admin_visits.sql) một lần. Vé cũ giữ ô và phí ở NULL. Với lượt còn mở, đối chiếu xe và ô từ hồ sơ vận hành trước khi bổ sung liên kết.
+7. Gắn biểu giá có hiệu lực cho các bãi sẽ nhận đặt chỗ. Chỉ chạy `07` trên database demo. Script đó tạo tài khoản mô phỏng, dữ liệu đặt chỗ và một biểu giá dự phòng cho các bãi mẫu đã biết.
 
 ## Cấu hình JDBC
 

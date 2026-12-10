@@ -45,7 +45,7 @@ Project DSA/
     │   ├── src/                      # Java, Swing và thuật toán
     │   ├── tests/                    # Kiểm thử
     │   └── benchmark/                # Sinh dữ liệu và vẽ biểu đồ
-    ├── report/                       # Báo cáo phần Hoàng
+    ├── report/                       # Báo cáo Hoàng, Huy và kết quả đo
     ├── run.ps1
     └── README.md
 ```
@@ -70,7 +70,7 @@ Project DSA/
 
 Mã nguồn hiện tại nằm trong [Parking-Booking-System](Parking-Booking-System/README.md). Dùng Java 17 trở lên, Java Swing, MySQL 8.4 và MySQL Connector/J 8.4.0.
 
-1. Tạo database demo theo [hướng dẫn SQL](Parking-Booking-System/database/README.md). Chạy theo thứ tự `01 → 02 → 04 → 05 → 06 → 07 → 03` trên database demo riêng.
+1. Tạo database demo theo [hướng dẫn SQL](Parking-Booking-System/database/README.md). Chạy theo thứ tự `01 → 02 → 04 → 05 → 06 → 07 → 08 → 03` trên database demo riêng.
 2. Trong `Parking-Booking-System`, sao chép `database/db.properties.example` thành `db.properties` và điền thông tin kết nối MySQL.
 3. Đặt Connector/J vào `lib/` rồi chạy `.\run.ps1 -Customer` để đăng nhập và đặt chỗ. Dùng `.\run.ps1 -Demo` để mở mô phỏng tìm đường hoặc `.\run.ps1 -Test` để chạy bộ kiểm thử thuật toán. Hai chế độ này chạy trực tiếp bằng JDK.
 
