@@ -13,7 +13,9 @@ import javax.crypto.spec.PBEKeySpec;
 import model.User;
 
 public final class AuthService {
-    public record Customer(int id, String name) {}
+    public sealed interface Session permits Customer, Admin {}
+    public record Customer(int id, String name) implements Session {}
+    public record Admin(int id, String name) implements Session {}
 
     private static final int ITERATIONS = 600_000;
     private static final String FORMAT = "pbkdf2-sha256";
@@ -49,15 +51,21 @@ public final class AuthService {
     }
 
     public Optional<Customer> login(String email, char[] password) throws SQLException {
+        return loginAccount(email, password).filter(Customer.class::isInstance).map(Customer.class::cast);
+    }
+
+    public Optional<Session> loginAccount(String email, char[] password) throws SQLException {
         String address = email.strip().toLowerCase(Locale.ROOT);
         if (address.isEmpty() || address.length() > 100 || password.length < 12 || password.length > 128) {
             return Optional.empty();
         }
         User user = users.getUserByEmail(address);
-        if (user == null || !"CUSTOMER".equals(user.getAccountRole()) || !matches(password, user.getPasswordHash())) {
-            return Optional.empty();
-        }
-        return Optional.of(new Customer(user.getUserID(), user.getFullName()));
+        if (user == null || !matches(password, user.getPasswordHash())) return Optional.empty();
+        return switch (user.getAccountRole()) {
+            case "CUSTOMER" -> Optional.of(new Customer(user.getUserID(), user.getFullName()));
+            case "ADMIN" -> Optional.of(new Admin(user.getUserID(), user.getFullName()));
+            default -> Optional.empty();
+        };
     }
 
     private static boolean matches(char[] password, String stored) {

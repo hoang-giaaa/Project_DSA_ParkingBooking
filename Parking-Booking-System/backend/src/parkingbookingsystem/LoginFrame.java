@@ -45,16 +45,18 @@ public final class LoginFrame extends JFrame {
         status.setText("Đang đăng nhập…");
         SwingRequest.run(this, () -> {
             try {
-                return auth.login(address, secret);
+                return auth.loginAccount(address, secret);
             } finally {
                 Arrays.fill(secret, '\0');
             }
-        }, customer -> {
-            if (customer.isEmpty()) {
+        }, account -> {
+            if (account.isEmpty()) {
                 status.setText("Thông tin đăng nhập không hợp lệ.");
                 return;
             }
-            new UserDashboardFrame(customer.orElseThrow()).setVisible(true);
+            var session = account.orElseThrow();
+            if (session instanceof AuthService.Admin admin) new AdminDashboardFrame(admin).setVisible(true);
+            if (session instanceof AuthService.Customer customer) new UserDashboardFrame(customer).setVisible(true);
             dispose();
         }, () -> {
             login.setEnabled(true);
