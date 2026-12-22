@@ -1,6 +1,6 @@
 # Parking Booking System
 
-**Course:** Principles of Database Management (Semester 1, 2026–2027)  
+**Course:** Data Structures and Algorithms (DSA)
 **Tech Stack:** Java Swing (JDK 17+), JDBC (MySQL Connector/J 8.4.0), MySQL 8.4
 
 ---
@@ -16,7 +16,7 @@ Parking-Booking-System/
 ├── database/
 │   ├── schema/                 # 01 tạo database, 05 tạo chỉ mục
 │   ├── seeds/                  # 02 dữ liệu mẫu, 07 dữ liệu demo DSA
-│   ├── migrations/             # 06 nâng cấp schema DSA
+│   ├── migrations/             # 06 nâng cấp DSA, 08 lưu lượt gửi xe quản trị
 │   ├── checks/                 # 03 truy vấn báo cáo, 04 ví dụ transaction
 │   ├── db.properties.example  # Mẫu cấu hình JDBC
 │   └── README.md               # Thứ tự chạy các script
@@ -25,14 +25,15 @@ Parking-Booking-System/
 │   │   ├── database/           # Kết nối JDBC
 │   │   ├── model/              # Mô hình dữ liệu Java
 │   │   ├── dao/                # Truy xuất MySQL
-│   │   ├── service/            # Đăng nhập, đặt chỗ và tìm bãi
+│   │   ├── service/            # Đăng nhập, đặt chỗ và vận hành bãi
 │   │   ├── dsa/                # Cấu trúc dữ liệu và tìm đường
 │   │   ├── baselines/          # Thuật toán đối chứng
 │   │   ├── benchmark/          # Đo hiệu năng Java
 │   │   └── parkingbookingsystem/ # Swing và điểm vào ứng dụng
-│   ├── tests/                  # Test DSA và luồng khách hàng
+│   ├── tests/                  # Test DSA, luồng khách hàng và quản trị
 │   └── benchmark/              # Sinh CSV và vẽ biểu đồ bằng Python
-├── report/                     # Nội dung báo cáo và kịch bản demo
+├── report/                     # Báo cáo, kịch bản demo và số liệu
+├── lib/                        # MySQL Connector/J cục bộ
 ├── Screenshots/                # Minh chứng kiểm thử trước đây
 ├── Test_Cases.xlsx
 ├── Test_Results.xlsx
@@ -46,7 +47,7 @@ Parking-Booking-System/
 
 ### Step 1: Initialize the MySQL Database
 1. Open **MySQL Workbench** or **DBeaver** and connect to your MySQL 8.4 server.
-2. For a fresh demo database, run `01`, `02`, `04`, `05`, `06`, `07`, then `03`. For an existing database, back it up and apply `06` once. See [the SQL guide](database/README.md).
+2. For a fresh demo database, run `01`, `02`, `04`, `05`, `06`, `07`, `08`, then `03`. For an existing database, back it up and apply any pending migrations `06` and `08` in that order. See [the SQL guide](database/README.md).
 
 ### Step 2: Configure JDBC Connection
 1. Open PowerShell in the `Parking-Booking-System` directory and copy the configuration template.
@@ -112,7 +113,7 @@ python backend/benchmark/generate_benchmark_requests.py bin/requests.csv --count
 - Cả hai thuật toán trả về đường đi, tổng chi phí và thứ tự duyệt. Hai lời giải có thể chọn các đường khác nhau với cùng chi phí. Số nút đã duyệt hiển thị theo bản đồ và ô đỗ được chọn.
 - Chạy `.\run.ps1 -Test` để kiểm tra lại Giai đoạn 2 và đối chiếu A*, Dijkstra với Floyd–Warshall trên đồ thị có hướng được sinh từ một seed cố định.
 
-## 5. Giai đoạn 4 — Benchmark
+## 5. Giai đoạn 4 — Benchmak
 
 Chạy `.\run.ps1 -Benchmark` trong PowerShell với JDK và Python 3. Mỗi lần chạy tạo một thư mục riêng trong `bin/` chứa hai CSV đầu vào và `results.csv`. Để vẽ biểu đồ từ CSV kết quả, cài Matplotlib vào môi trường Python rồi chạy lệnh sau với đường dẫn được in ở cuối lần đo.
 
@@ -144,3 +145,26 @@ Chọn bãi, xe và khung giờ rồi bấm **Xem sơ đồ**. Bạn có thể c
   * **Phase 3 (Java Swing UI & MySQL End-to-End Integration):** 6/6 Passed (`TC-16` – `TC-21c`).
 * **Defects & Observations Tracked:** All 3 integration defects/observations (`OBS-03` bay status sync in `BookingService.java`, `OBS-04` main entry point, and `OBS-05` script naming consistency) have been resolved and verified.
 * Full test specifications, execution logs, and screenshot evidence are documented in `Test_Cases.xlsx`, `Test_Results.xlsx`, and `Screenshots/Testing_Screenshots_Evidence.docx`.
+
+### Luồng quản trị của Huy
+
+1. Khởi tạo database demo theo hướng dẫn SQL, gồm migration `08`. Chạy `.\run.ps1 -Customer` và tạo một tài khoản thử qua màn hình đăng ký.
+2. Trong MySQL demo, dùng tài khoản có quyền quản trị database để cấp vai trò cho đúng email vừa tạo. Thay địa chỉ trong ví dụ bằng email đã đăng ký.
+
+   ```sql
+   UPDATE USER SET account_role = 'ADMIN' WHERE Email = 'admin-demo@example.invalid';
+   ```
+
+3. Đăng nhập bằng tài khoản vừa cấp quyền để mở **Quản trị**. Tab **Ô đỗ** thêm, sửa kích cỡ và loại, bật hoặc tắt bảo trì và xóa ô chưa có lịch sử. Mã bãi và mã ô xác định ô trong MySQL.
+4. Trong **Xe vào / ra**, nhập riêng mã đặt chỗ trong khung giờ hiệu lực, hoặc nhập mã bãi, mã ô và biển số đã đăng ký. Xe không có booking chỉ được nhận vào ô không còn lịch đặt hiện tại hay sắp tới. Lưu mã vé được trả về. Khi xe ra, dùng mã vé hoặc biển số. Phí được tính theo thời gian vào/ra và biểu giá của bãi, rồi lưu cùng lượt gửi.
+5. Mở **Doanh thu và Benchmark** để xem phí đã ghi nhận, đổi MergeSort hoặc QuickSort và chạy thử hai kịch bản tải. Chế độ đo dùng Python 3 qua PATH. Checkbox **Đo đủ SelectionSort** bật phép đo ở hai mốc lớn nhất. Dùng công cụ vẽ biểu đồ ở Mục 5 với đường dẫn CSV hiện trên màn hình.
+
+`AdminFlowTests` ghi dữ liệu kiểm thử vào database demo đã chạy đủ script. Biên dịch bằng `.\run.ps1 -Test`, rồi chạy lệnh sau từ thư mục có `db.properties` của database demo. Dùng đường dẫn tuyệt đối tới `bin` và driver nếu chúng ở thư mục khác.
+
+```powershell
+java '-Dparking.adminTest=true' -cp 'bin;lib/mysql-connector-j-8.4.0.jar' AdminFlowTests
+```
+
+[Báo cáo phần Huy — Chương 5–7](report/Huy-Chuong-5-7.md)
+
+[Báo cáo tổng hợp 8 chương, kèm kịch bản demo](report/Bao-cao-DSA.docx)

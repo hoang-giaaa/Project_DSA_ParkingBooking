@@ -105,6 +105,8 @@ public class BookingDAO {
                   UPDATE BOOKING SET StartTime = ?, EndTime = ?, TotalAmount = ?,
                       UserID = ?, VehicleID = ?, lot_id = ?, bay_number = ?
                   WHERE BookingID = ? AND BookingStatus IN ('PENDING', 'CONFIRMED')
+                    AND NOT EXISTS (SELECT 1 FROM PARKINGLOGS p
+                        WHERE p.BookingID = BOOKING.BookingID AND p.check_out_time IS NULL)
                   """
                 : """
                   INSERT INTO BOOKING (StartTime, EndTime, TotalAmount, UserID,
@@ -208,6 +210,8 @@ public class BookingDAO {
         String update = """
                 UPDATE BOOKING SET BookingStatus = 'CANCELLED'
                 WHERE BookingID = ? AND BookingStatus IN ('PENDING', 'CONFIRMED')
+                  AND NOT EXISTS (SELECT 1 FROM PARKINGLOGS p
+                      WHERE p.BookingID = BOOKING.BookingID AND p.check_out_time IS NULL)
                 """ + (userId == null ? "" : " AND UserID = ?");
         String audit = """
                 INSERT INTO CANCELLATION (BookingID, reason)
@@ -249,6 +253,8 @@ public class BookingDAO {
         String sql = """
                 UPDATE BOOKING SET BookingStatus = ?
                 WHERE BookingID = ?
+                  AND NOT EXISTS (SELECT 1 FROM PARKINGLOGS p
+                      WHERE p.BookingID = BOOKING.BookingID AND p.check_out_time IS NULL)
                   AND ((BookingStatus = 'PENDING' AND ? IN ('PENDING', 'CONFIRMED', 'EXPIRED'))
                     OR (BookingStatus = 'CONFIRMED' AND ? IN ('CONFIRMED', 'COMPLETED', 'EXPIRED')))
                 """;
