@@ -1,0 +1,2 @@
+# Only needed for backend/benchmark/plot_results.py.
+matplotlib>=3.6,<4

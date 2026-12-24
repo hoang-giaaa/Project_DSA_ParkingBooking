@@ -1,77 +1,127 @@
-# 🚗 Smart Parking Booking & Optimization System
+# Smart Parking Booking and Optimization System
 
-> **Course Project:** Data Structures and Algorithms (DSA)
-> **Track:** Track A – Real-World Applications
-> **Team Size:** 2 Members
+A Java Swing course project for time-window parking reservations, bay allocation,
+parking operations and algorithm visualization. Customers reserve compatible bays;
+administrators manage bays, vehicle visits and finalized fees. A separate demo
+compares A* and Dijkstra on a directed weighted map.
 
-## 📌 Overview
-The **Smart Parking Booking & Optimization System** is an algorithmic simulation and management application designed to solve real-world parking allocation challenges in large-scale facilities (e.g., shopping malls, airports, smart buildings).
+**Course:** Data Structures and Algorithms · **Team:** Lữ Gia Hoàng and Nguyễn Nhựt Huy
 
-Rather than relying on basic sequential searches, this project investigates and implements advanced **Data Structures and Algorithms** to handle high-frequency time-window reservations, optimal slot assignment (closest distance & vehicle-size matching), and real-time indoor pathfinding.
+## Start here
 
----
+- [Setup and commands](docs/setup.md)
+- [Database initialization](database/README.md)
+- [Study and defense guide](docs/DEFENSE_GUIDE.md)
+- [Final technical report — PDF](report/final-report.pdf)
+- [Editable report — Word](report/final-report.docx)
+- [Documentation index](docs/README.md)
 
-## 🧠 Core Algorithmic Problems & Solutions
+## Repository layout
 
-To demonstrate technical depth and computational efficiency, the system addresses three main algorithmic challenges:
-
-| Problem Domain | Naive Approach (Baseline) | Optimized DSA Approach | Time Complexity (Optimized) |
-| :--- | :--- | :--- | :--- |
-| **1. Time-Interval Booking & Conflict Detection** | Linear scan over an array/list of bookings | **Interval Tree** (Augmented BST) | $O(\log N + k)$ per query |
-| **2. Optimal Slot Allocation (Nearest & Best-Fit)** | Full scan of all parking slots | **Min-Heap (Priority Queue)** + **Hash Map** | $O(1)$ peek, $O(\log M)$ update |
-| **3. Indoor Navigation to Assigned Slot** | Breadth-First Search (BFS) / Dijkstra | **A\* Search Algorithm** (Manhattan/Euclidean Heuristic) | $O(E \log V)$ (significantly fewer explored nodes) |
-
-*(Where $N$ = number of active bookings, $M$ = total parking slots, $k$ = overlapping intervals, $V, E$ = graph vertices and edges).*
-
----
-
-## ✨ Key Features
-* **Time-Window Reservation Engine:** Supports advance bookings $[t_{start}, t_{end}]$ with instant conflict resolution and dynamic cancellations.
-* **Multi-Constraint Allocation:** Matches vehicles (`Compact`, `Standard`, `SUV`) to appropriate slots while minimizing walking distance to elevators/exits.
-* **Visual Indoor Pathfinding:** Models the parking facility as a weighted grid graph with obstacles and one-way lanes, rendering the shortest path dynamically.
-* **Interactive GUI Simulator:** Visualizes parking lot occupancy, time-slot timelines, and step-by-step pathfinding.
-* **Built-in Benchmarking Suite:** Stress-tests the system with synthetic datasets up to $100,000+$ booking requests to compare execution time and memory overhead between Baseline and Optimized algorithms.
-
----
-
-## 📂 Project Structure
 ```text
-Project DSA/
-├── README.md
-├── Plan&Guide_ParkingBooking.md       # Phạm vi và phân công
-└── Parking-Booking-System/           # Repo ứng dụng
-    ├── database/                     # SQL, dữ liệu demo và mẫu JDBC
-    ├── backend/
-    │   ├── src/                      # Java, Swing và thuật toán
-    │   ├── tests/                    # Kiểm thử
-    │   └── benchmark/                # Sinh dữ liệu và vẽ biểu đồ
-    ├── report/                       # Báo cáo Hoàng, Huy và kết quả đo
-    ├── run.ps1
-    └── README.md
+Project_DSA_ParkingBooking/
+├── backend/
+│   ├── src/                 # Java: models, DAO, services, Swing, DSA and benchmark
+│   ├── tests/               # Java suites and Python tooling tests
+│   └── benchmark/           # Python dataset generator and plotting tool
+├── database/                # Schema, seeds, migrations, checks and JDBC template
+├── docs/
+│   ├── assignment/          # Course project brief
+│   ├── planning/            # Implementation plan and application flow
+│   ├── testing/             # Test cases, results and evidence
+│   ├── setup.md
+│   └── DEFENSE_GUIDE.md
+├── report/
+│   ├── final-report.docx
+│   ├── final-report.pdf
+│   ├── notes/               # Supporting chapters by each author
+│   ├── benchmark/           # Saved report measurements and original datasets
+│   └── screenshots/         # Figures used in the supporting chapters
+├── scripts/                 # Runtime discovery helpers
+├── lib/                     # JDBC installation note; driver stays local
+├── .github/workflows/       # Windows CI for tests independent of MySQL
+├── requirements.txt         # Optional chart dependency
+├── run.ps1
+└── start.cmd
 ```
 
----
+Generated `bin/`, local `.venv/`, `.java-home` and `db.properties` are ignored.
+The Git repository is this folder; there is no extra application wrapper to enter.
 
-## 👥 Team Responsibilities
+## Quick start on Windows
 
-* **Member 1 (Time & Space Indexing Lead):**
-  * Implemented the **Interval Tree** for time-window scheduling and **Min-Heap + Hash Map** for optimal slot allocation.
-  * Developed the **Baseline** linear algorithms and the **Benchmarking Suite** ($N = 10^3 \rightarrow 10^5$).
-  * Conducted complexity analysis and experimental performance evaluation.
+Requirements: a working **JDK 17+**. Python 3 is needed for benchmark generation;
+MySQL 8.4 and Connector/J 8.4.0 are needed for database workflows.
 
-* **Member 2 (Graph Pathfinding & Visualization Lead):**
-  * Modeled the parking layout as a **Weighted Grid Graph** and implemented **A\*** and **Dijkstra** pathfinding algorithms.
-  * Built the **GUI Simulator** for interactive booking, real-time map updates, and visual algorithm tracing.
-  * Handled edge-case testing, system integration, and technical report formatting.
+Run from the repository root:
 
----
+```powershell
+.\start.cmd -Check
+.\start.cmd -Test
+.\start.cmd -Demo
+```
 
-## 🚀 Chạy dự án
+`-Test` runs four Java suites without MySQL. `-Demo` opens the separate routing
+visualization. `-Check` also reports local JDBC/configuration prerequisites and
+returns a nonzero status when those are missing; it does not initialize a database.
 
-Mã nguồn hiện tại nằm trong [Parking-Booking-System](Parking-Booking-System/README.md). Dùng Java 17 trở lên, Java Swing, MySQL 8.4 và MySQL Connector/J 8.4.0.
+For the full application, follow [the database guide](database/README.md), place
+Connector/J in `lib/`, then create and edit your local configuration:
 
-1. Tạo database demo theo [hướng dẫn SQL](Parking-Booking-System/database/README.md). Chạy theo thứ tự `01 → 02 → 04 → 05 → 06 → 07 → 08 → 03` trên database demo riêng.
-2. Trong `Parking-Booking-System`, sao chép `database/db.properties.example` thành `db.properties` và điền thông tin kết nối MySQL.
-3. Đặt Connector/J vào `lib/` rồi chạy `.\run.ps1 -Customer` để đăng nhập và đặt chỗ. Dùng `.\run.ps1 -Demo` để mở mô phỏng tìm đường hoặc `.\run.ps1 -Test` để chạy bộ kiểm thử thuật toán. Hai chế độ này chạy trực tiếp bằng JDK.
+```powershell
+# Only copy if db.properties does not already exist.
+Copy-Item database/db.properties.example db.properties
+.\start.cmd -CheckDatabase
+.\start.cmd
+```
 
-Xem [kế hoạch triển khai](Plan%26Guide_ParkingBooking.md) để biết phạm vi từng giai đoạn và [README ứng dụng](Parking-Booking-System/README.md) để chạy benchmark và xuất biểu đồ.
+SQL scripts `01` and `02` reset database/data. Use an isolated demo database and
+the documented script order. Both customers and administrators enter through login.
+
+If Java on PATH is broken, set `JAVA_HOME` to a working JDK or put its directory
+path in a local `.java-home` file. Do not commit credentials or machine-specific paths.
+
+## Find a feature in the code
+
+All Java paths below are relative to `backend/src/`.
+
+| Feature | Entry point | Main algorithm or persistence |
+| --- | --- | --- |
+| Registration and login | `service/AuthService.java` | `dao/UserDAO.java` |
+| Availability, reservation and cancellation | `service/BookingService.java` | `dsa/BookingIntervalTree.java`, `dao/BookingDAO.java` |
+| Recommended bay | `BookingService.preview` | `dsa/CustomHashMap.java`, `dsa/SlotMinHeap.java` |
+| Lot prefix suggestions | `service/ParkingManagerService.java` | `dsa/ParkingTrie.java` |
+| Check-in and check-out | `parkingbookingsystem/CheckInOutPanel.java` | `dao/ParkingOperationsDAO.java` |
+| Revenue sorting | `parkingbookingsystem/StatisticsPanel.java` | `dsa/SortingAlgorithms.java` |
+| A* and Dijkstra | `parkingbookingsystem/RouteDemoFrame.java` | `dsa/Pathfinder.java`, `dsa/ParkingGraph.java` |
+
+The algorithms operate on data read into memory. A final booking transaction locks
+and rechecks the authoritative bay before writing. Reading a heap root is O(1)
+after O(M) construction; this is not the complexity of the whole booking request.
+
+## Tests and benchmarks
+
+```powershell
+.\start.cmd -Test
+python -m unittest discover -s backend/tests -p 'test_*.py' -v
+.\start.cmd -Benchmark
+```
+
+New benchmark runs write to unique folders under `bin/`. The saved measurements
+used by the final report stay in [report/benchmark](report/benchmark/README.md).
+To plot a new result, install `requirements.txt` in your Python environment and run:
+
+```powershell
+python -m pip install -r requirements.txt
+python backend/benchmark/plot_results.py 'bin/benchmark-ID/results.csv'
+```
+
+Integration tests write records and include Swing checks. Only run them on a
+configured, isolated demo database in a desktop session:
+
+```powershell
+.\start.cmd -IntegrationTest All -DemoDatabase
+```
+
+The final report distinguishes historical MySQL integration evidence from tests
+repeated on the final source revision. See [the review notes](docs/REVIEW_AND_FIXES.md).
